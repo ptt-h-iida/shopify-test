@@ -2,6 +2,26 @@
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 
+{% assign desktop_article_limit = section.settings.article_limit_desktop %}
+{% assign mobile_article_limit = section.settings.article_limit_mobile %}
+
+{% if desktop_article_limit == blank or desktop_article_limit == 0 %}
+  {% if is_brand_top_news %}
+    {% assign desktop_article_limit = 3 %}
+  {% else %}
+    {% assign desktop_article_limit = 6 %}
+  {% endif %}
+{% endif %}
+
+{% if mobile_article_limit == blank or mobile_article_limit == 0 %}
+  {% if is_brand_top_news %}
+    {% assign mobile_article_limit = 2 %}
+  {% else %}
+    {% assign mobile_article_limit = 6 %}
+  {% endif %}
+{% endif %}
+
+
 {%- style -%}
   .section-{{ section.id }}-padding {
     padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
@@ -12,6 +32,28 @@
     .section-{{ section.id }}-padding {
       padding-top: {{ section.settings.padding_top }}px;
       padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+    .top-news {
+    padding-top: {{ section.settings.padding_top | times: 0.625 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.625 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .top-news {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .top-news--section-{{ section.id }} .top-news-articles > .article-card:nth-child(n + {{ desktop_article_limit | plus: 1 }}) {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .top-news--section-{{ section.id }} .top-news-articles > .article-card:nth-child(n + {{ mobile_article_limit | plus: 1 }}) {
+      display: none;
     }
   }
 {%- endstyle -%}
@@ -113,6 +155,13 @@
     {%- endif -%}
   </div>
 </div>
+<div
+  class="top-news top-news--section-{{ section.id }}{% if is_brand_top_news %} top-news--brand{% endif %} {{ section.settings.gender_radio }} paddingTablet"
+  data-gender="{{ section.settings.gender_radio | replace: 'gender__', '' | upcase }}"
+  data-visible-count-desktop="{{ desktop_article_limit }}"
+  data-visible-count-mobile="{{ mobile_article_limit }}"
+>
+
 
 {% schema %}
 {
@@ -129,6 +178,24 @@
       "id": "title",
       "default": "Collections",
       "label": "t:sections.collection-list.settings.title.label"
+    },
+    {
+      "type": "range",
+      "id": "article_limit_desktop",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "PCの表示件数（0で自動）",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "article_limit_mobile",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "SPの表示件数（0で自動）",
+      "default": 0
     },
     {
       "type": "select",
